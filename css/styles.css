@@ -4,11 +4,11 @@
 
 :root {
   /* Dark Theme (Default) */
-  --forest-green: #34523b;
-  --forest-green-soft: #a5b6a6;
-  --forest-green-gradient-end: #829886;
-  --forest-green-rgb: 52, 82, 59;
-  --forest-green-soft-rgb: 165, 182, 166;
+  --forest-green: #265130;
+  --forest-green-soft: #4c8055;
+  --forest-green-gradient-end: #2b5835;
+  --forest-green-rgb: 49, 89, 58;
+  --forest-green-soft-rgb: 125, 167, 132;
 
   --bg-primary: #171717;
   --bg-secondary: #1a1a1a;
