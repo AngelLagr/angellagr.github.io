@@ -2,6 +2,29 @@
 const portfolioData = {
   projects: [
     {
+      id: 11,
+      title: "Stabilizing Energy-Based Models with Lipschitz Constraints",
+      description: "Master's thesis project (ANITI / DEEL, IRT Saint Exupéry). Why constraining an energy-based model to be Lipschitz makes its training stable, up to 10× cheaper in Langevin steps, and theoretically grounded in the Wasserstein-1 distance.",
+      image: "assets/images/lipschitz-ebm.svg",
+      technologies: ["Python", "PyTorch", "EBM", "Lipschitz Networks", "Generative Models", "deel-torchlip"],
+      github: "https://github.com/AngelLagr/lipschitz-ebm-anatomy-deel/tree/main",
+      demo: "",
+      featured: true,
+      details: {
+        overview: "Energy-based models (EBMs) are elegant generative models, and a candidate for how the brain builds an internal model of the world, but they are notoriously unstable to train: the Langevin sampling used to draw negative examples can explode, collapse or oscillate. This project studies a simple structural fix: make the energy network <b>Lipschitz</b>, so its gradients (and thus the Langevin drift) are bounded by construction.",
+        objectives: [
+          "Stabilize contrastive EBM training without fragile hyper-parameter tuning",
+          "Reduce the number of Langevin steps (compute and energy cost) per training iteration",
+          "Link the contrastive loss of a Lipschitz EBM to the Wasserstein-1 distance",
+          "Keep models composable (sum of energies) for continual learning and model merging"
+        ],
+        methodology: "Energy networks are WideResNet-16 built with 1-Lipschitz layers (spectral normalization + Björck orthogonalization, GroupSort2 activations) from <i>deel-torchlip</i>; a K-Lipschitz network is a 1-Lipschitz one multiplied by K.<br><br>Why it works:<br>• Lipschitz ⇒ ‖∇E‖ ≤ K, so Langevin cannot explode<br>• The contrastive loss then approximates K × W<sub>1</sub>(p<sub>data</sub>, p<sub>θ</sub>) (Kantorovich–Rubinstein duality)<br>• The replay buffer behaves like an intermediate transport step that stays valid after parameter updates<br><br>Variants studied: 1-Lipschitz EBM, tuned and adaptive K, Lipschitz pre-initialization of the buffer, and a Semi-Lipschitz network (1-Lipschitz feature extractor followed by an unconstrained head).",
+        results: "• Unconstrained baseline (100 Langevin steps): FID 4.8 on MNIST, 46 on CIFAR-10, but unstable and hyper-parameter sensitive; it diverges with 10 steps<br>• 1-Lipschitz with 10 steps: perfectly stable and ~10× cheaper, but blurrier (MNIST FID 11.3)<br>• K = 10 on MNIST: FID 4.2; adaptive K finds K≈10 by itself (FID 3.98)<br>• Lipschitz pre-initialization on CIFAR-10: FID 47 (vs 46 baseline) with ~10× fewer Langevin steps<br>• Semi-Lipschitz on CIFAR-10: FID 51 with a single network and ~10× fewer Langevin steps",
+        challenges: "K is a trade-off between stability and expressivity: too small gives blurry samples, too large brings back the instabilities. The adaptive heuristic underestimates the Wasserstein distance on CIFAR-10 (FID 73), and the dual-head HKR+EBM approach did not work well in practice (FID ≈ 80).",
+        futureWork: "Better estimates of W<sub>1</sub> for adaptive K on complex datasets, scaling to higher resolutions, and exploiting composability of Lipschitz EBMs for continual learning and low-compute generative systems."
+      }
+    },
+    {
       id: 1,
       title: "Weight Usage Analyzer",
       description: "ML toolkit for analyzing the effective use of weights in neural networks. It provides quantitative metrics (entropy, coverage, FLOPs) and visualizations to identify redundant parameters and guide model simplification, compatible with both PyTorch and TensorFlow.",
@@ -246,6 +269,117 @@ const portfolioData = {
   ],
 
   blogPosts: [
+    {
+      id: 14,
+      title: "Genetic Equation Discovery",
+      excerpt: "How genetic programming can search for equations that explain physics data, and what I learned by applying gplearn to a simulated pendulum.",
+      content: `
+        <p>I wanted to explore whether a machine could do more than fit a curve: could it search for a mathematical equation that describes the behavior of a physical system? This project was my introduction to <b>genetic equation discovery</b>, using symbolic regression to investigate that question with a pendulum simulation.</p>
+
+        <p><a href="https://github.com/AngelLagr/genetic-eq-discovery" target="_blank" rel="noopener noreferrer">Explore the project on GitHub</a>.</p>
+
+        <h3>What is genetic equation discovery?</h3>
+        <p>Genetic equation discovery is a way to find equations from measured or simulated data. It is not about searching for a fixed equation template and tuning its coefficients. Instead, the method searches over both the equation's structure and the values it contains. This is a form of <b>symbolic regression</b>: the result is a human-readable mathematical expression rather than just a prediction from a black-box model.</p>
+
+        <h3>How does the genetic search work?</h3>
+        <p>In genetic programming, each candidate equation is treated like an individual in a population. A search cycle broadly works like this:</p>
+        <ol>
+          <li><b>Create candidates:</b> combine input variables, constants, and mathematical operations into many possible expressions.</li>
+          <li><b>Measure fitness:</b> evaluate how closely each expression's predictions match the data.</li>
+          <li><b>Select and evolve:</b> keep stronger candidates, then create new ones by combining parts of expressions (crossover) or making small random changes (mutation).</li>
+          <li><b>Repeat:</b> run the process over many generations, retaining promising expressions along the way.</li>
+        </ol>
+        <p>In my project, I used <code>gplearn</code> to run this kind of search. The aim is to find an expression that explains the examples well; the result depends on the data, the available operations, and the search settings. A good fit is not automatically proof that the discovered expression is the true law of nature.</p>
+
+        <h3>Trying it on a pendulum</h3>
+        <p>A pendulum is a useful test case because its motion follows well-understood physics, giving us a reference to compare against. I generated simulation data from the true pendulum dynamics, then used genetic programming to search for a formula from the data. The animation below puts the reference simulation on the left and the motion produced using the formula found by <code>gplearn</code> on the right.</p>
+
+        <p>That is what makes symbolic regression exciting to me. Many machine-learning models can make useful predictions while remaining black boxes: we see what they output, but not clearly what relationships they have learned. Searching for an explicit formula gives us something we can inspect and reason about, helping us understand what the model found and potentially uncover new relationships in data. For an ideal, undamped pendulum, the familiar angular-acceleration equation is:</p>
+        <p style="text-align:center">d<sup>2</sup>θ/dt<sup>2</sup> = −(g/L) sin(θ)</p>
+        <p>Here, θ is the angle from the vertical, g is gravitational acceleration, and L is the pendulum's length. The point is not only to check whether a learned formula matches a known answer, but to make the relationships a model discovers easier to understand—and perhaps find equations we did not already know to look for. And yes, this project sent me back to my physics-course notes to remember the pendulum equation!</p>
+
+        <figure>
+          <img src="assets/images/genetic.gif" alt="A real pendulum simulation on the left compared with the motion generated by the formula discovered by gplearn on the right" loading="lazy" style="width: 100%; height: auto; border-radius: 12px;">
+          <figcaption>Reference pendulum simulation (left) compared with the formula-generated motion (right).</figcaption>
+        </figure>
+      `,
+      date: "2026-01-01",
+      readTime: "5 min read",
+      tags: ["Genetic Programming", "Symbolic Regression", "Physics", "gplearn"],
+      type: "project"
+    },
+    {
+      id: 13,
+      title: "What Is a Lipschitz Network?",
+      excerpt: "A friendly introduction to Lipschitz neural networks: what the constant K means, how to enforce it layer by layer, and why smoothness by construction is useful.",
+      content: `
+        <p>A Lipschitz network is a neural network whose output cannot change faster than a fixed rate when its input changes. It is a guarantee built into the architecture.</p>
+
+        <h3>The definition</h3>
+        <p>A function f is <b>K-Lipschitz</b> if for all x, y:</p>
+        <p style="text-align:center">‖f(x) − f(y)‖ ≤ K · ‖x − y‖</p>
+        <p>Equivalently, for differentiable f, ‖∇f(x)‖ ≤ K everywhere. Picture a double cone placed at any point of the graph: the function never leaves it. A small K means a smooth, slowly varying function.</p>
+
+        <h3>Why?</h3>
+        <ul>
+          <li><b>Certified robustness:</b> an input perturbation of size ε changes the output by at most K·ε, which gives provable guarantees against adversarial attacks.</li>
+          <li><b>Wasserstein distance:</b> by Kantorovich–Rubinstein duality, W<sub>1</sub>(P, Q) = sup over 1-Lipschitz f of E<sub>P</sub>[f] − E<sub>Q</sub>[f]. This is the heart of Wasserstein GANs.</li>
+          <li><b>Stable gradients:</b> bounded gradients make optimization and sampling better behaved, which can bring stability.</li>
+        </ul>
+
+        <h3>How to build one</h3>
+        <p>Computing the exact Lipschitz constant of a deep network is NP-hard, so we bound it layer by layer: the constant of a composition is at most the product of the layers' constants. If every layer is 1-Lipschitz, so is the whole network.</p>
+        <ul>
+          <li><b>Spectral normalization:</b> divide each weight matrix by its largest singular value σ<sub>max</sub> (estimated by power iteration), so W/σ<sub>max</sub> is 1-Lipschitz.</li>
+          <li><b>Björck orthogonalization:</b> iterate W ← W(I + ½(I − WᵀW)) a few times (5–15) to push W towards an orthogonal matrix, which preserves the norm of gradients instead of just bounding it.</li>
+          <li><b>GroupSort2:</b> an activation that sorts pairs of neurons (min, max). Unlike ReLU it keeps the gradient norm, which keeps the network expressive under the constraint.</li>
+        </ul>
+        <p>A K-Lipschitz network is simply a 1-Lipschitz one with its output multiplied by K. The library <a href="https://github.com/deel-ai/deel-torchlip" target="_blank">deel-torchlip</a> provides ready-made layers (SpectralLinear, SpectralConv2d, GroupSort2).</p>
+
+        <h3>The trade-off</h3>
+        <p>Constraining a network reduces what it can represent. K is a knob between smoothness (stability, robustness) and expressivity (sharp, detailed functions).</p>
+      `,
+      image: "assets/images/lipschitz-cone.svg",
+      date: "2026-07-20",
+      readTime: "5 min read",
+      tags: ["Lipschitz", "Robustness", "Wasserstein", "Spectral Normalization", "Tutorial"],
+      type: "tutorial"
+    },
+    {
+      id: 12,
+      title: "What Is an Energy-Based Model (EBM)?",
+      excerpt: "Energy-based models explained simply: an energy landscape, Langevin sampling, contrastive training, and why they are composable and still hard to train.",
+      content: `
+        <p>Most generative models learn a recipe to produce data. An <b>energy-based model</b> instead learns a notion of <i>familiarity</i>: a scalar energy E<sub>θ</sub>(x) that is low for realistic data and high for everything else.</p>
+
+        <h3>The idea</h3>
+        <p>The energy defines a probability distribution:</p>
+        <p style="text-align:center">p<sub>θ</sub>(x) = exp(−E<sub>θ</sub>(x)) / Z</p>
+        <p>where Z, the normalizing constant, is intractable. Low energy means probable. Think of a landscape where real images sit in valleys; an image that is "surprising" sits on a hill, which makes EBMs natural anomaly detectors.</p>
+
+        <h3>Generating: Langevin dynamics</h3>
+        <p>To sample, start from noise and roll downhill with a bit of randomness:</p>
+        <p style="text-align:center">x<sub>t+1</sub> = x<sub>t</sub> − (ε/2) ∇<sub>x</sub>E(x<sub>t</sub>) + √ε · η, η ~ N(0, I)</p>
+
+        <h3>Training: contrastive learning</h3>
+        <p>Since Z is intractable, we minimize L = E<sub>x⁺~data</sub>[E<sub>θ</sub>(x⁺)] − E<sub>x⁻~p<sub>θ</sub></sub>[E<sub>θ</sub>(x⁻)]: push energy down on real data (positives) and up on the model's own samples (negatives). Those negatives come from short-run MCMC (20–100 Langevin steps) and a <b>replay buffer</b> (Du &amp; Mordatch, 2019) that is refreshed from noise with a small probability, around 5%.</p>
+
+        <h3>Why they are attractive</h3>
+        <ul>
+          <li><b>Composability:</b> adding energies multiplies probabilities (a product of experts), so you can combine concepts such as "dog" and "cat" models.</li>
+          <li><b>Anomaly detection:</b> high energy means "never seen this".</li>
+          <li><b>They give a probabilistic interpretation:</b> the energy defines a probability distribution over data.</li>
+        </ul>
+
+        <h3>Why they are hard</h3>
+        <p>Training is unstable. Following Nijkamp et al., the sampling can <b>expand</b> (exploding gradients), <b>contract</b> (collapse), or <b>oscillate</b>; modes can collapse, and sharp landscapes trap the Langevin chains.</p>
+      `,
+      image: "assets/images/ebm-landscape.svg",
+      date: "2026-5-10",
+      readTime: "5 min read",
+      tags: ["EBM", "Generative Models", "Langevin MCMC", "Contrastive Learning", "Tutorial"],
+      type: "tutorial"
+    },
     {
       id: 10,
       title: "Transferable Adversarial Evasion of NIDS via Counterfactuals (Towards No‑Box)",

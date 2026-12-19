@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1f17"/><stop offset="1" stop-color="#1c3526"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <line x1="400" y1="110" x2="400" y2="410" stroke="#a8d5a2" stroke-opacity=".3" stroke-dasharray="6 8"/>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 250 L60 160 L85 340 L115 190 L145 360 L175 170 L205 330 L240 200 L270 350 L300 180 L330 300 L370 230" stroke="#d98c7a"/>
+    <path d="M430 200 C500 200 520 330 590 330 C660 330 680 200 770 200" stroke="#a8d5a2"/>
+  </g>
+  <g fill="#d98c7a"><circle cx="145" cy="344" r="10"/></g>
+  <g fill="#a8d5a2"><circle cx="590" cy="314" r="10"/></g>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <text x="200" y="70" font-size="26" font-weight="600" fill="#d98c7a">Unconstrained EBM</text>
+    <text x="200" y="100" font-size="17" fill="#d98c7a" opacity=".85">sharp landscape · Langevin diverges</text>
+    <text x="600" y="70" font-size="26" font-weight="600" fill="#a8d5a2">Lipschitz EBM</text>
+    <text x="600" y="100" font-size="17" fill="#a8d5a2" opacity=".85">bounded gradients · stable sampling</text>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1f17"/><stop offset="1" stop-color="#1c3526"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g stroke="#a8d5a2" fill="none" stroke-linecap="round">
+    <path d="M300 250 L760 100 M300 250 L760 400" stroke-width="2" stroke-dasharray="8 8" opacity=".55"/>
+    <path d="M300 250 L40 165 M300 250 L40 335" stroke-width="2" stroke-dasharray="8 8" opacity=".55"/>
+    <path d="M40 280 C140 300 200 230 300 250 C400 270 450 200 560 230 C640 250 700 220 760 235" stroke-width="5"/>
+  </g>
+  <circle cx="300" cy="250" r="9" fill="#a8d5a2"/>
+  <g fill="#a8d5a2" font-family="Segoe UI,Arial,sans-serif">
+    <text x="400" y="55" text-anchor="middle" font-size="34" font-weight="600">K-Lipschitz function</text>
+    <text x="400" y="90" text-anchor="middle" font-size="20" opacity=".8">‖f(x) − f(y)‖ ≤ K ‖x − y‖ — the graph never leaves the cone</text>
+    <text x="620" y="140" font-size="18" opacity=".85">slope ≤ K</text>
+  </g>
+</svg>
