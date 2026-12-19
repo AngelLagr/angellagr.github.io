@@ -5,6 +5,17 @@ let showAllCertificates = false;
 const isMobile = window.innerWidth < 768;
 const initialItems = isMobile ? 4 : 4; // Minimum 4 projects shown
 
+// Always open at the very top (the browser would otherwise restore the old scroll or jump to #About)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function resetToTop() {
+    if (location.hash === '' || location.hash.toLowerCase() === '#about') {
+        history.replaceState(null, '', location.pathname + location.search);
+        window.scrollTo(0, 0);
+    }
+}
+document.addEventListener('DOMContentLoaded', resetToTop);
+window.addEventListener('load', resetToTop);
+
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize theme
