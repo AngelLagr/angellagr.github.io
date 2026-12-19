@@ -17,6 +17,14 @@
   --bg-quaternary: rgba(255, 255, 255, 0.05);
   --bg-accent: rgba(var(--forest-green-rgb), 0.2);
   --bg-accent-hover: rgba(var(--forest-green-rgb), 0.3);
+
+  /* Generic surfaces: use these instead of hardcoded white/black rgba values */
+  --surface-subtle: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --overlay-bg: rgba(15, 15, 15, 0.95);
+  --on-accent: #ffffff; /* text on accent-colored buttons */
+  --link-accent: #7da784; /* accent-colored text/icons on a surface */
   
   --text-primary: #ffffff;
   --text-bis :  #ffffff;
@@ -39,38 +47,45 @@
 
 /* Light Theme */
 [data-theme="light"] {
-  --forest-green: #228b22;
-  --forest-green-soft: #90ee90;
-  --forest-green-gradient-end: #6eb46e;
-  --forest-green-rgb: 34, 139, 34;
-  --forest-green-soft-rgb: 144, 238, 144;
+  /* Single sage palette: every tint derived from --forest-green-rgb stays in the same family */
+  --forest-green: #427851;
+  --forest-green-soft: #6b8e73;
+  --forest-green-gradient-end: #255a2d;
+  --forest-green-rgb: 66, 120, 81;
+  --forest-green-soft-rgb: 107, 142, 115;
 
   /* === FOND === */
   --bg-primary: #fcfce1;          /* fond général */
-  --bg-secondary: rgba(174, 208, 167, 0.427);        /* fond secondaire légèrement plus contrasté */
-  --navbar-background: var(--bg-secondary);
-  --bg-tertiary: rgba(62, 86, 65, 0.227); /* hover ou séparateurs */
-  --bg-quaternary: rgba(174, 208, 167, 0.427);
+  --bg-secondary: #dbe9c8;        /* opaque equivalent of rgba(174,208,167,.427) over bg-primary */
+  --navbar-background: rgba(174, 208, 167, 0.427);
+  --bg-tertiary: #d1d6bd;         /* opaque equivalent of rgba(62,86,65,.227) over bg-primary */
+  --bg-quaternary: #dbe9c8;
+
+  /* === SURFACES GÉNÉRIQUES === */
+  --surface-subtle: rgba(62, 86, 65, 0.06);
+  --surface-hover: rgba(62, 86, 65, 0.12);
+  --border-subtle: rgba(62, 86, 65, 0.18);
+  --overlay-bg: rgba(252, 252, 225, 0.96);
+  --link-accent: #3E5641;
 
   /* === TEXTE === */
   --text-primary: #2C3A2E;        /* vert-gris très foncé (dérivé de #3E5641) */
   --text-bis :  #2C3A2E;          /* même couleur que text-primary */
   --text-secondary: #3E5641;      /* vert profond */
   --text-tertiary: #6B8E73;       /* vert doux, pour les liens ou muted */
+  --text-quaternary: #6B8E73;
 
   /* === BORDURES === */
   --border-primary: rgba(62, 86, 65, 0.1);
   --border-secondary: rgba(62, 86, 65, 0.2);
-  --border-accent: rgba(53, 205, 53, 0.3);
+  --border-accent: rgba(var(--forest-green-rgb), 0.3);
 
   /* === ACCENTS === */
   --accent-primary: #3E5641;
   --accent-secondary: #6B8E73;
   --accent-hover: #324B39;        /* vert plus foncé au hover */
 
-  --accent-gradient: linear-gradient(90deg, #427851, #255a2d);
-  --accent-tertiary: #8aad92;
-  --gradientblog: linear-gradient(135deg, rgba(90, 126, 96, 0.9), rgba(var(--forest-green-rgb), 0.1));
+  --gradientblog: linear-gradient(135deg, #cfe2bd, #f0f4d6);
   /* === OMBRES === */
   --shadow-primary: rgba(0, 0, 0, 0.03);
   --shadow-secondary: rgba(0, 0, 0, 0.06);
@@ -92,12 +107,30 @@
   scrollbar-color: rgba(var(--forest-green-rgb), 0.3) var(--bg-primary);
 }
 
+html {
+  background: var(--bg-primary);
+}
+
 html, body {
   overflow-x: hidden;
-  background: var(--bg-primary);
   color: var(--text-primary);
   scroll-behavior: smooth !important;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* body must stay transparent, otherwise it hides the z-index:-1 canvas */
+body {
+  background: transparent;
+}
+
+/* Animated web3 background: always behind everything */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
 }
 
 /* Container */
@@ -567,8 +600,8 @@ html, body {
 }
 
 .cta-primary {
-  background: var(--accent-tertiary);
-  color: var(--text-primary);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
 }
 
 .cta-primary:hover {
@@ -1070,8 +1103,8 @@ section {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 2rem;
-  background: var(--accent-tertiary);
-  color: var(--text-primary);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
   border: none;
   border-radius: 12px;
   font-weight: 600;
@@ -1298,7 +1331,8 @@ section {
   flex-wrap: wrap;
 }
 
-.blog-post-tag {
+.blog-post-tag,
+.blog-tag {
   padding: 0.5rem 1rem;
   background: var(--bg-accent);
   border: 1px solid var(--border-accent);
@@ -1478,20 +1512,20 @@ section {
 }
 
 .orcid-link {
-  color: var(--text-secondary);
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 0.85rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-accent);
+  border: 1px solid rgba(var(--forest-green-rgb), 0.35);
   transition: all 0.3s ease;
   display: inline-block;
 }
 
 .orcid-link:hover {
   color: var(--accent-primary);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-accent-hover);
   border-color: var(--accent-primary);
   transform: translateY(-1px);
 }
@@ -1593,8 +1627,8 @@ section {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: var(--accent-tertiary);
-  color: var(--text-primary);
+  background: var(--accent-gradient);
+  color: white;
   border: none;
   border-radius: 6px;
   font-weight: 500;
@@ -1652,8 +1686,8 @@ section {
 }
 
 .tab-btn.active {
-  background: var(--accent-tertiary);
-  color: var(--text-primary);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
   border-color: transparent;
 }
 
@@ -1742,14 +1776,14 @@ section {
 }
 
 .project-title, .certificate-title {
-  color: white;
+  color: var(--text-primary);
   font-size: 1.3rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
 
 .project-description, .certificate-description {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 1rem;
   flex: 1;
@@ -1783,10 +1817,10 @@ section {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: rgba(var(--forest-green-rgb), 0.2);
-  border: 1px solid rgba(var(--forest-green-rgb), 0.3);
+  background: var(--bg-accent);
+  border: 1px solid var(--border-accent);
   border-radius: 8px;
-  color: white;
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 0.875rem;
   transition: all 0.3s ease;
@@ -1797,42 +1831,20 @@ section {
   cursor: pointer;
 }
 
-[data-theme="light"] .project-link {
-  background: rgba(var(--forest-green-rgb), 0.8);
-  border: 1px solid rgba(var(--forest-green-rgb), 0.9);
-  color: white;
-}
-
 .project-link:hover {
-  background: rgba(var(--forest-green-rgb), 0.3);
+  background: var(--bg-accent-hover);
   transform: translateY(-2px);
 }
 
-[data-theme="light"] .project-link:hover {
-  background: rgba(var(--forest-green-rgb), 1);
-  border-color: rgba(var(--forest-green-rgb), 1);
-}
-
 .project-link.details-btn {
-  background: rgba(var(--forest-green-soft-rgb), 0.1);
-  border-color: rgba(var(--forest-green-soft-rgb), 0.3);
-  color: var(--forest-green-soft);
-}
-
-[data-theme="light"] .project-link.details-btn {
-  background: rgba(46, 125, 50, 0.8);
-  border-color: rgba(46, 125, 50, 0.9);
-  color: white;
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+  color: var(--link-accent);
 }
 
 .project-link.details-btn:hover {
-  background: rgba(var(--forest-green-soft-rgb), 0.2);
-  border-color: rgba(var(--forest-green-soft-rgb), 0.5);
-}
-
-[data-theme="light"] .project-link.details-btn:hover {
-  background: rgba(46, 125, 50, 1);
-  border-color: rgba(46, 125, 50, 1);
+  background: var(--surface-hover);
+  border-color: var(--border-accent);
 }
 
 .tech-stack-item {
@@ -1841,26 +1853,17 @@ section {
   align-items: center;
   gap: 1rem;
   padding: 2rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-subtle);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 15px;
   transition: all 0.3s ease;
   text-align: center;
 }
 
-[data-theme="light"] .tech-stack-item {
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
 .tech-stack-item:hover {
   transform: translateY(-5px);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="light"] .tech-stack-item:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--surface-hover);
 }
 
 .tech-icon {
@@ -1870,12 +1873,8 @@ section {
 }
 
 .tech-name {
-  color: white;
+  color: var(--text-primary);
   font-weight: 600;
-}
-
-[data-theme="light"] .tech-name {
-  color: #333333;
 }
 
 .show-more-container {
@@ -1889,29 +1888,18 @@ section {
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 2rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.3s ease;
   font-weight: 500;
 }
 
-[data-theme="light"] .show-more-btn {
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  color: rgba(0, 0, 0, 0.8);
-}
-
 .show-more-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-}
-
-[data-theme="light"] .show-more-btn:hover {
-  background: rgba(0, 0, 0, 0.1);
-  color: #2c3e50;
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 /* Project Details Modal */
@@ -2213,10 +2201,10 @@ section {
   justify-content: center;
   gap: 0.5rem;
   padding: 1rem 2rem;
-  background: var(--accent-tertiary);
+  background: var(--accent-gradient);
   border: none;
   border-radius: 12px;
-  color: var(--text-primary);
+  color: var(--on-accent);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -2825,6 +2813,14 @@ section {
   margin: 0 auto;
 }
 
+[data-theme="light"] .blog-main-title {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .blog-main-description {
+  color: var(--text-secondary);
+}
+
 /* Blog Posts Section */
 .blog-posts-section {
   padding: 4rem 0;
@@ -3117,7 +3113,7 @@ section {
 .collab-tag {
   background: var(--bg-tertiary) !important;
   border: 1px solid var(--border-primary) !important;
-  color: var(--text-tertiary) !important;
+  color: var(--text-secondary) !important;
 }
 
 .contact-form input:focus,
