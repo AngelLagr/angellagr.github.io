@@ -12,6 +12,7 @@
 
   --bg-primary: #171717;
   --bg-secondary: #1a1a1a;
+  --navbar-background: rgba(26, 26, 26, 0.88);
   --bg-tertiary: rgba(255, 255, 255, 0.03);
   --bg-quaternary: rgba(255, 255, 255, 0.05);
   --bg-accent: rgba(var(--forest-green-rgb), 0.2);
@@ -47,6 +48,7 @@
   /* === FOND === */
   --bg-primary: #fcfce1;          /* fond général */
   --bg-secondary: rgba(174, 208, 167, 0.427);        /* fond secondaire légèrement plus contrasté */
+  --navbar-background: var(--bg-secondary);
   --bg-tertiary: rgba(62, 86, 65, 0.227); /* hover ou séparateurs */
   --bg-quaternary: rgba(174, 208, 167, 0.427);
 
@@ -166,7 +168,7 @@ html, body {
   top: 0;
   left: 0;
   width: 100%;
-  background: var(--bg-secondary);
+  background: var(--navbar-background);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-primary);
   z-index: 1000;
