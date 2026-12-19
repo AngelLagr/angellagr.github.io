@@ -3,6 +3,8 @@
 (() => {
   const canvas = document.createElement('canvas');
   canvas.id = 'bg-canvas';
+  // Inline so the canvas stays fixed/behind everything even if a stale stylesheet is cached
+  canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;';
   document.body.prepend(canvas);
   const ctx = canvas.getContext('2d', { alpha: false });
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
