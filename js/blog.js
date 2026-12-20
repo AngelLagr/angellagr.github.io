@@ -10,10 +10,10 @@ document.addEventListener('DOMContentLoaded', function() {
   initializeTheme();
   
   AOS.init({
-    duration: 1000,
+    duration: 650,
     easing: 'ease-out-cubic',
     once: true,
-    offset: 50
+    offset: 60
   });
 
   // Initialize Lucide icons
@@ -114,7 +114,7 @@ function createBlogPostCardFull(post, index) {
   const card = document.createElement('div');
   card.className = 'blog-post-card-full';
   card.setAttribute('data-aos', 'fade-up');
-  card.setAttribute('data-aos-delay', (index % postsPerPage * 100).toString());
+  card.setAttribute('data-aos-delay', (index % postsPerPage * 40).toString());
   
   // Generate image HTML only if image exists, otherwise add spacing
   const imageHTML = post.image ? `
@@ -125,7 +125,7 @@ function createBlogPostCardFull(post, index) {
   
   card.innerHTML = `
     ${imageHTML}
-    <div class="blog-post-content">
+    <div class="blog-post-card-content">
       <div class="blog-post-meta">
         <span class="blog-post-date">
           <i data-lucide="calendar"></i>

@@ -26,9 +26,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Initialize AOS animations
     AOS.init({
-        duration: 1000,
-        once: false,
-        offset: 100
+        duration: 650,
+        easing: 'ease-out-cubic',
+        once: true,
+        offset: 60
     });
 
     // Hide loading screen after a delay
